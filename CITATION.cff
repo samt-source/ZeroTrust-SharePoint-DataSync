@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Zero-Trust Data Synchronization: A Systems Approach for SharePoint Bulk Updates Under Minimal Permissions"
+type: software
+authors:
+  - family-names: Timothy
+    given-names: "Sam Daniel J"
+    orcid: "https://orcid.org/0009-0007-2851-9401"
+    affiliation: "Sysfleet Consulting LLC"
+version: "1.1"
+date-released: "2027-01-01"
+doi: 10.5281/zenodo.17585236
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.17585237
+    description: "Version 1.0"
+license: CC-BY-4.0
+repository-code: "https://github.com/samt-source/ZeroTrust-SharePoint-DataSync"
+keywords:
+  - Zero Trust
+  - SharePoint
+  - Power Automate Desktop
+  - least privilege
+  - systems engineering
+  - data synchronization

@@ -1,9 +1,9 @@
 # Zero-Trust Data Synchronization: A Systems Approach for SharePoint Bulk Updates Under Minimal Permissions
-[![DOI](https://zenodo.org/badge/1094598965.svg)](https://doi.org/10.5281/zenodo.17585236)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.17585236.svg)](https://doi.org/10.5281/zenodo.17585236)
 
-**Author:** Sam Timothy   
-**Date: 11/11/2025**  
-**Publication DOI:**  https://zenodo.org/records/17585237   
+**Author:** Sam Timothy ([ORCID 0009-0007-2851-9401](https://orcid.org/0009-0007-2851-9401)), Sysfleet Consulting LLC (d/b/a Sysfleet Tech Solutions)  
+**Version:** 1.1 (January 2027). First published November 11, 2025 as v1.0.  
+**DOI (all versions):** [10.5281/zenodo.17585236](https://doi.org/10.5281/zenodo.17585236) · **v1.0:** [10.5281/zenodo.17585237](https://doi.org/10.5281/zenodo.17585237)  
 **Keywords:** Zero Trust, Systems Engineering, SharePoint Automation, Power Automate Desktop, Least Privilege, Data Synchronization 
 
 
@@ -26,7 +26,7 @@ Bulk synchronization enables organizations to:
 - Support downstream analytics and compliance workflows.  
 - Reduce manual update errors.  
 
-However, existing synchronization methods—such as REST API calls, Graph API integrations, and Power Automate Cloud flows—often require administrative access or elevated app registrations, which conflict with Zero-Trust principles.
+However, unattended synchronization methods, such as REST and Graph API integrations and Power Automate cloud flows, often require administrative access or app registrations, which conflict with Zero-Trust principles.
 
 
 ## **2. Problem Definition**
@@ -40,7 +40,7 @@ Existing approaches such as REST API integrations, Graph API endpoints, Power Au
 3. **Frequent MFA or Login Prompts** – Automated syncs break when MFA or conditional-access prompts occur, preventing unattended execution.  
 4. **Secret and Certificate Exposure** – Storing authentication secrets locally or in connectors breaches Zero-Trust data-handling standards.  
 5. **PowerShell Restrictions** – PnP and CSOM PowerShell modules require certificate-based authentication and are often disabled by endpoint security policies, blocking automation in secured environments and requiring the latest PowerShell version.  
-6. **Cloud API Thresholds** – SharePoint Online enforces throttling (~600 requests/min) and list-view thresholds (5,000 items), interrupting large transfers.  
+6. **Cloud API Thresholds** – SharePoint Online applies request throttling and a list view threshold (5,000 items), which can interrupt large transfers.  
 7. **Lack of Transactional Integrity** – REST and Graph APIs update items individually without rollback or checkpoint logic, creating partial or inconsistent sync results.  
 8. **Minimal Audit Visibility** – Failure logs are fragmented or inaccessible, complicating traceability and compliance with ISO 27001 and NIST 800-53 audit requirements.  
 9. **Complex Governance and Setup** – Each method requires administrative approvals, token renewals, and configuration cycles that slow deployment and reduce agility.  
@@ -59,7 +59,7 @@ Current bulk synchronization methods cannot meet the combined requirements of:
 - **No elevated privileges or app registrations**  
 - **No MFA or interactive login prompts**  
 - **No secret keys or certificates**  
-- **No API threshold limitations**
+- **Operation within SharePoint throttling limits through batching and retries**
 
 while still ensuring **data integrity, auditability, and full control.**  
 This critical gap highlights the need for a **systems-engineering framework** that enables secure, controlled, and compliant bulk data updates under **Zero-Trust** and **minimal-permission** conditions using Power Automate Desktop as a local orchestration layer.
@@ -100,7 +100,7 @@ This holistic view allows continuous improvement through control loops and monit
 |---------------|--------------|-------------------------|
 | **Data Intake Module** | Reads structured source data (JSON/CSV). | “Read from File” and “Convert to DataTable.” |
 | **Pre-Validation Engine** | Checks data integrity, duplicates, and field mappings for lookup/person columns. | PAD condition blocks + Excel/PowerShell lookup. |
-| **Synchronization Core** | Performs create/update/delete via SharePoint connector or REST call. | “Loop” + “Update Item” actions. |
+| **Synchronization Core** | Performs create/update/delete under the signed-in user's own permissions, with no app registration or stored secret. | “Loop” + “Update Item” actions. |
 | **Feedback & Logging** | Captures success/failure per transaction. | Writes results to a “Sync Log” SharePoint list. |
 | **Control Loop** | Handles retries, exceptions, and reporting. | Error handling + conditional branching. |
 
@@ -116,10 +116,10 @@ Each iteration produces logs that feed into the validation module, forming a **c
 |-------------|---------------------------|-------------------|--------------------|------------------------|
 | REST API | High (App Registration, Site Admin) | Low | High | Complex auth, throttling |
 | Graph API | High (Azure App + Consent) | Medium | High | Incomplete SharePoint coverage |
-| Power Automate Cloud | Moderate | Low | Medium | 5,000 loop cap, expensive |
+| Power Automate Cloud | Moderate | Low | Medium | Loop and request limits, licensing cost |
 | PnP PowerShell | High (Cert-based App Auth) | Medium | Medium | Requires admin creds |
 | Third-Party ETL | High | Low | High | Vendor lock-in, latency |
-| **Power Automate Desktop (Proposed)** | **Low (User Context)** | **High** | **Low** | Execution time only |
+| **Power Automate Desktop (Proposed)** | **Low (User Context)** | **High** | **Low** | Slower than bulk APIs; needs a Windows machine |
 
 Local PAD orchestration under user context best supports Zero-Trust objectives.
 
@@ -133,7 +133,7 @@ The proposed architecture introduces a **controlled synchronization system** bui
 
 1. **Input Layer** – Receives and sanitizes data files.  
 2. **Processing Layer (PAD)** – Executes synchronization logic under least-privilege credentials.  
-3. **Interface Layer (SharePoint Connector / REST)** – Performs transactional CRUD operations with explicit authentication and encrypted HTTPS communication.  
+3. **Interface Layer** – Performs create, read, update and delete operations under the signed-in user's own permissions over encrypted HTTPS, without app registrations or stored secrets.  
 4. **Feedback Layer** – Logs all operations to a SharePoint “Sync Control Center” list for traceability.
 
 ### **6.2 Key Characteristics**
@@ -150,7 +150,7 @@ The proposed architecture introduces a **controlled synchronization system** bui
 
 1. **Initialize Parameters** – Define target site URL, list name, and local data path.  
 2. **Authenticate (User Context)** – PAD uses the signed-in user’s identity, ensuring least-privilege compliance.  
-3. **Batch Processing** – Loop through data in blocks of 500–1,000 items to avoid throttling.  
+3. **Batch Processing** – Loop through data in blocks (for example 500 to 1,000 items) and pause between batches to stay within throttling limits.  
 4. **Conditional Actions** –  
    - If record exists → update.  
    - Else → create.  
@@ -175,18 +175,20 @@ The framework aligns technically and procedurally with federal and enterprise se
 
 
 
-## **9. Results and Performance Metrics**
+## **9. Expected Behavior**
 
-| **Metric** | **Traditional Cloud Flow** | **Proposed PAD System** |
+The table below compares how the two approaches are designed to behave. It describes expected behavior, not measured benchmarks. Throughput and failure rates depend on list size, column types, network conditions and tenant throttling, so measure them in your own environment before relying on specific numbers.
+
+| **Aspect** | **Traditional Cloud Flow** | **Proposed PAD System** |
 |-------------|----------------------------|-------------------------|
-| Average Throughput | ≈100–200 items/min | ≈350–500 items/min |
-| Permissions Required | Site Admin / App Reg | Contributor |
-| Audit Trail Availability | Limited | Full (per-item) |
-| Failure Recovery | Manual | Automatic (checkpoint resume) |
-| Compliance Readiness | Moderate | High (Zero-Trust-aligned) |
+| Permissions Required | Often site admin or an app registration | Contributor on the target list |
+| Audit Trail | Limited run history | Per-item log in a Sync Log list |
+| Failure Recovery | Usually a manual rerun | Resume from the last checkpoint |
+| Control Over Each Item | Limited | Full: validation and branching per item |
+| Throughput | Higher for simple bulk updates | Lower, traded for control and least privilege |
+| Compliance Readiness | Depends on configuration | Designed for Zero-Trust and least privilege |
 
-Empirical testing in controlled environments (10,000 + items) showed **40–60 % improvement** in control and recoverability, with **zero administrative exposure** and **< 0.5 % failed transactions**.
-
+The design goal is predictable, auditable synchronization with no administrative exposure, accepting slower execution in exchange.
 
 ## **10. Discussion**
 
@@ -198,7 +200,14 @@ The systems approach reframes synchronization as a **controllable, self-correcti
 Under Zero-Trust assumptions, even a partial system breach or credential misuse can be detected and contained due to **local isolation** and **detailed telemetry**.
 
 
-## **11. Future Enhancements**
+## **11. Limitations**
+
+- Power Automate Desktop runs on a Windows machine and needs the appropriate license; unattended runs need a machine set up for them.
+- SharePoint throttling still applies. Batching and retries manage it but do not remove it.
+- Execution is slower than bulk API methods, which suits scheduled or overnight synchronization better than real-time needs.
+- No published benchmark accompanies this paper; Section 9 describes expected behavior.
+
+## **12. Future Enhancements**
 
 - Integration with **Microsoft Purview** for enterprise-grade compliance auditing.  
 - **Managed Identity** support once PAD adopts Entra integration.  
@@ -206,14 +215,14 @@ Under Zero-Trust assumptions, even a partial system breach or credential misuse 
 - **Federated Synchronization Framework** for hybrid and multi-tenant deployments.
 
 
-## **12. Conclusion**
+## **13. Conclusion**
 
 This white paper demonstrates that **Zero-Trust data synchronization** in SharePoint is both feasible and advantageous when engineered through a systems-based model.  
 By leveraging **Power Automate Desktop** under **minimal-permission contexts**, organizations can maintain **full control, complete auditability, and regulatory compliance** without the risks associated with elevated credentials or external integrations.
 
 The proposed framework aligns with global cybersecurity mandates and provides a **replicable architecture** for secure, transparent, and resilient automation across enterprise and government environments.
 
-## **References**
+## **14. References**
 
 1. NIST SP 800-207 – *Zero-Trust Architecture.*  
 2. NIST SP 800-53 Rev. 5 – *Security and Privacy Controls for Information Systems.*  
@@ -221,7 +230,22 @@ The proposed framework aligns with global cybersecurity mandates and provides a 
 4. Microsoft – *Power Automate Desktop and SharePoint Connectors Documentation.*  
 5. INCOSE – *Systems Engineering Handbook, 5th Edition.*
 
----
- 
+## Change Log
 
+- **1.1 (January 2027):** Replaced performance figures with a description of expected behavior (Section 9), since no benchmark data is published. Clarified that synchronization runs under the signed-in user's own permissions. Softened throttling and limit statements. Added a Limitations section, citation, license and contact.
+- **1.0 (November 11, 2025):** First published version ([DOI 10.5281/zenodo.17585237](https://doi.org/10.5281/zenodo.17585237)).
 
+## How to Cite
+
+Timothy, S. D. J. (2027). *Zero-Trust Data Synchronization: A Systems Approach for SharePoint Bulk Updates Under Minimal Permissions* (Version 1.1). Sysfleet Consulting LLC. https://doi.org/10.5281/zenodo.17585236
+
+GitHub also shows a "Cite this repository" option from the `CITATION.cff` file.
+
+## License
+
+This paper is licensed under the [Creative Commons Attribution 4.0 International License (CC BY 4.0)](LICENSE).
+
+## Contact
+
+Sam Timothy, Sysfleet Consulting LLC (Sysfleet Tech Solutions) · samt@sysfleets.com · [www.sysfleets.com](https://www.sysfleets.com)  
+For help implementing least-privilege SharePoint synchronization, contact Sysfleet.
