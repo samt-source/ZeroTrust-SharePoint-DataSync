@@ -3,7 +3,7 @@
 
 **Author:** Sam Timothy ([ORCID 0009-0007-2851-9401](https://orcid.org/0009-0007-2851-9401)), Sysfleet Consulting LLC (d/b/a Sysfleet Tech Solutions)  
 **Version:** 1.1 (January 2027). First published November 11, 2025 as v1.0.  
-**DOI (all versions):** [10.5281/zenodo.17585236](https://doi.org/10.5281/zenodo.17585236) · **v1.0:** [10.5281/zenodo.17585237](https://doi.org/10.5281/zenodo.17585237)  
+**DOI (all versions):** [10.5281/zenodo.17585236](https://doi.org/10.5281/zenodo.17585236) · **v1.1:** [10.5281/zenodo.25859675](https://doi.org/10.5281/zenodo.25859675) · **v1.0:** [10.5281/zenodo.17585237](https://doi.org/10.5281/zenodo.17585237)  
 **Keywords:** Zero Trust, Systems Engineering, SharePoint Automation, Power Automate Desktop, Least Privilege, Data Synchronization 
 
 
@@ -232,7 +232,7 @@ The proposed framework aligns with global cybersecurity mandates and provides a 
 
 ## Change Log
 
-- **1.1 (January 2027):** Replaced performance figures with a description of expected behavior (Section 9), since no benchmark data is published. Clarified that synchronization runs under the signed-in user's own permissions. Softened throttling and limit statements. Added a Limitations section, citation, license and contact.
+- **1.1 (January 1, 2027, [DOI 10.5281/zenodo.25859675](https://doi.org/10.5281/zenodo.25859675)):** Replaced performance figures with a description of expected behavior (Section 9), since no benchmark data is published. Clarified that synchronization runs under the signed-in user's own permissions. Softened throttling and limit statements. Added a Limitations section, citation, license and contact.
 - **1.0 (November 11, 2025):** First published version ([DOI 10.5281/zenodo.17585237](https://doi.org/10.5281/zenodo.17585237)).
 
 ## How to Cite
